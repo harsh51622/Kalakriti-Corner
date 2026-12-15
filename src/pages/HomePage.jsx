@@ -18,6 +18,7 @@ import { PRODUCTS } from "../data/products";
 import { GIFT_PACKAGES } from "../data/packages";
 import Product3DCard from "../components/Product3DCard";
 import Interactive3DStage from "../components/Interactive3DStage";
+import MobileAutoSlider from "../components/MobileAutoSlider";
 import { useCart } from "../context/CartContext";
 import { buildProductInquiryMailto } from "../utils/mailto";
 
@@ -35,6 +36,104 @@ export default function HomePage({ onOpenVideo }) {
 
   const spotlightProduct = PRODUCTS[1]; // Signature Sculpted Love Birds
   const featuredProducts = PRODUCTS.filter((p) => p.isFeatured).slice(0, 6);
+
+  const renderCollectionCard = (col, idx) => (
+    <Link
+      key={col.id}
+      to={`/products?category=${encodeURIComponent(col.name)}`}
+      data-cursor="product"
+      data-cursor-label="View"
+      className="group relative flex h-full flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-card)]"
+    >
+      <div className="aspect-[4/3] overflow-hidden">
+        <img
+          src={col.image}
+          alt={col.alt}
+          loading="lazy"
+          className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--accent-gold)]">
+          0{idx + 1} • {col.subtitle}
+        </p>
+        <h3 className="mt-2 font-serif text-2xl text-[var(--text-primary)] group-hover:text-[var(--accent-gold)]">
+          {col.name}
+        </h3>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          {col.description}
+        </p>
+      </div>
+    </Link>
+  );
+
+  const renderPackageCard = (pkg) => (
+    <div
+      key={pkg.id}
+      className={`relative flex h-full flex-col justify-between border p-6 transition-all sm:p-7 ${pkg.isPopular
+          ? "border-[var(--accent-gold)] bg-[var(--bg-card)] shadow-[0_24px_60px_rgba(198,164,106,0.12)]"
+          : "border-[var(--border-color)] bg-[var(--bg-card)]"
+        }`}
+    >
+      {pkg.isPopular && (
+        <span className="absolute -top-3 left-6 rounded-full bg-[var(--accent-gold)] px-3.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#171715] sm:left-7">
+          {pkg.popularLabel}
+        </span>
+      )}
+      <div>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--accent-gold)]">
+          {pkg.tier}
+        </span>
+        <h3 className="mt-2 font-serif text-3xl text-[var(--text-primary)]">
+          {pkg.name}
+        </h3>
+        <p className="mt-2 font-serif text-3xl text-[var(--accent-gold)]">
+          {pkg.price}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+          {pkg.tagline}
+        </p>
+        <ul className="mt-5 space-y-2.5 border-t border-[var(--border-color)] pt-5 text-sm">
+          {pkg.includes.map((inc) => (
+            <li key={inc} className="flex items-start gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+              <span className="text-[var(--text-primary)]/90">{inc}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-7 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() =>
+            addToCart(
+              {
+                ...pkg,
+                category: "Special Gift Collections",
+              },
+              1,
+              pkg.customization
+            )
+          }
+          className="rounded-full bg-[var(--accent-gold)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171715]"
+        >
+          Add To Cart
+        </button>
+        <a
+          href={buildProductInquiryMailto({
+            name: `${pkg.name} Package`,
+            price: pkg.price,
+            category: "Special Gift Packages",
+          })}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-color)] px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+        >
+          <Mail className="h-3.5 w-3.5" />
+          <span>Inquire</span>
+        </a>
+      </div>
+    </div>
+  );
 
   return (
     <div>
@@ -242,7 +341,7 @@ export default function HomePage({ onOpenVideo }) {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
             {featuredProducts.map((product, index) => (
               <Product3DCard
                 key={product.id}
@@ -277,36 +376,20 @@ export default function HomePage({ onOpenVideo }) {
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {COLLECTIONS.map((col, idx) => (
-              <Link
-                key={col.id}
-                to={`/products?category=${encodeURIComponent(col.name)}`}
-                data-cursor="product"
-                data-cursor-label="View"
-                className="group relative overflow-hidden border border-[var(--border-color)] bg-[var(--bg-card)]"
-              >
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img
-                    src={col.image}
-                    alt={col.alt}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--accent-gold)]">
-                    0{idx + 1} • {col.subtitle}
-                  </p>
-                  <h3 className="mt-2 font-serif text-2xl text-[var(--text-primary)] group-hover:text-[var(--accent-gold)]">
-                    {col.name}
-                  </h3>
-                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                    {col.description}
-                  </p>
-                </div>
-              </Link>
-            ))}
+          {/* Mobile Horizontal Auto Slider */}
+          <div className="mt-9 sm:hidden">
+            <MobileAutoSlider
+              items={COLLECTIONS}
+              getKey={(col) => col.id}
+              renderItem={renderCollectionCard}
+              intervalMs={3000}
+              label="Curated Collections Mobile Carousel"
+            />
+          </div>
+
+          {/* Tablet & Desktop 2-col / 3-col Grid (Unchanged) */}
+          <div className="mt-12 hidden gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+            {COLLECTIONS.map((col, idx) => renderCollectionCard(col, idx))}
           </div>
         </div>
       </section>
@@ -326,75 +409,21 @@ export default function HomePage({ onOpenVideo }) {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-7 lg:grid-cols-3">
-            {GIFT_PACKAGES.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`relative flex flex-col justify-between border p-7 transition-all ${
-                  pkg.isPopular
-                    ? "border-[var(--accent-gold)] bg-[var(--bg-card)] shadow-[0_24px_60px_rgba(198,164,106,0.12)]"
-                    : "border-[var(--border-color)] bg-[var(--bg-card)]"
-                }`}
-              >
-                {pkg.isPopular && (
-                  <span className="absolute -top-3 left-7 rounded-full bg-[var(--accent-gold)] px-3.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#171715]">
-                    {pkg.popularLabel}
-                  </span>
-                )}
-                <div>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--accent-gold)]">
-                    {pkg.tier}
-                  </span>
-                  <h3 className="mt-2 font-serif text-3xl text-[var(--text-primary)]">
-                    {pkg.name}
-                  </h3>
-                  <p className="mt-2 font-serif text-3xl text-[var(--accent-gold)]">
-                    {pkg.price}
-                  </p>
-                  <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                    {pkg.tagline}
-                  </p>
-                  <ul className="mt-5 space-y-2.5 border-t border-[var(--border-color)] pt-5 text-sm">
-                    {pkg.includes.map((inc) => (
-                      <li key={inc} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
-                        <span className="text-[var(--text-primary)]/90">{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+          {/* Mobile & Small Tablet Horizontal Auto Slider */}
+          <div className="mt-10 lg:hidden">
+            <MobileAutoSlider
+              items={GIFT_PACKAGES}
+              getKey={(pkg) => pkg.id}
+              renderItem={renderPackageCard}
+              intervalMs={3000}
+              label="Special Gift Packages Mobile Carousel"
+              topPadding
+            />
+          </div>
 
-                <div className="mt-7 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addToCart(
-                        {
-                          ...pkg,
-                          category: "Special Gift Collections",
-                        },
-                        1,
-                        pkg.customization
-                      )
-                    }
-                    className="rounded-full bg-[var(--accent-gold)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#171715]"
-                  >
-                    Add To Cart
-                  </button>
-                  <a
-                    href={buildProductInquiryMailto({
-                      name: `${pkg.name} Package`,
-                      price: pkg.price,
-                      category: "Special Gift Packages",
-                    })}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-color)] px-4 py-2.5 text-[11px] uppercase tracking-[0.14em] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>Inquire</span>
-                  </a>
-                </div>
-              </div>
-            ))}
+          {/* Desktop 3-Column Layout (Unchanged) */}
+          <div className="mt-12 hidden gap-7 lg:grid lg:grid-cols-3">
+            {GIFT_PACKAGES.map((pkg) => renderPackageCard(pkg))}
           </div>
 
           <div className="mt-10 text-center">

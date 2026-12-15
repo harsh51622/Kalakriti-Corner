@@ -26,6 +26,13 @@ export default function Product3DCard({
   const rotateX = useTransform(springY, [-0.5, 0.5], [8, -8]);
 
   const handleMouseMove = (e) => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      !window.matchMedia("(pointer: fine)").matches
+    ) {
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -71,7 +78,9 @@ export default function Product3DCard({
         {/* Visual Media Stage */}
         <div
           className={`relative overflow-hidden bg-[var(--bg-secondary)] ${
-            tall ? "aspect-[3/4]" : "aspect-[4/5]"
+            tall
+              ? "aspect-[4/3] sm:aspect-[3/4]"
+              : "aspect-[4/3] sm:aspect-[4/5]"
           }`}
         >
           <Link to={`/product/${product.id}`} className="block h-full w-full">
@@ -81,7 +90,7 @@ export default function Product3DCard({
                 src={src}
                 alt={`${product.alt} — Angle ${idx + 1}`}
                 loading="lazy"
-                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-out ${
                   angleIndex === idx
                     ? "scale-100 opacity-100 group-hover:scale-106"
                     : "scale-105 opacity-0"
@@ -166,29 +175,29 @@ export default function Product3DCard({
         </div>
 
         {/* Copy & Actions */}
-        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-gold)]">
                 {product.category}
               </span>
-              <span className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              <span className="font-serif text-lg font-medium text-[var(--text-primary)] sm:text-xl">
                 {product.price}
               </span>
             </div>
 
             <Link to={`/product/${product.id}`}>
-              <h3 className="mt-2 font-serif text-2xl font-normal leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-gold)]">
+              <h3 className="mt-1.5 font-serif text-xl font-normal leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-gold)] sm:mt-2 sm:text-2xl">
                 {product.name}
               </h3>
             </Link>
 
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:mt-2 sm:line-clamp-none sm:text-sm">
               {product.shortDescription}
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-color)] pt-4">
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-color)] pt-3.5 sm:mt-5 sm:gap-2.5 sm:pt-4">
             <Link
               to={`/product/${product.id}`}
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-color)] px-3 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
